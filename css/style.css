@@ -30,114 +30,6 @@
   --transition-apple: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme="light"] {
-  color-scheme: light;
-  --bg-dark: #f5f5f7;
-  --bg-surface: rgba(0, 0, 0, 0.04);
-  --bg-surface-hover: rgba(0, 0, 0, 0.08);
-  --bg-card: rgba(255, 255, 255, 0.85);
-  --border-light: rgba(0, 0, 0, 0.1);
-  --border-hover: rgba(0, 0, 0, 0.3);
-
-  --primary-accent: #000000;
-  --secondary-accent: #6e6e73;
-  --accent-pill: rgba(0, 0, 0, 0.08);
-
-  --text-main: #1d1d1f;
-  --text-muted: #6e6e73;
-}
-
-[data-theme="light"] body {
-  background-color: #f5f5f7;
-  color: #1d1d1f;
-}
-
-[data-theme="light"] .header {
-  background: rgba(245, 245, 247, 0.8);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-[data-theme="light"] .gradient-text,
-[data-theme="light"] .glitch-text,
-[data-theme="light"] .apple-title {
-  background: linear-gradient(180deg, #1d1d1f 0%, #424245 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-[data-theme="light"] .cmd-trigger,
-[data-theme="light"] .sound-toggle-btn,
-[data-theme="light"] .theme-toggle-btn {
-  background: rgba(0, 0, 0, 0.06);
-  border-color: rgba(0, 0, 0, 0.12);
-  color: #1d1d1f;
-}
-
-[data-theme="light"] .cmd-trigger:hover,
-[data-theme="light"] .sound-toggle-btn:hover,
-[data-theme="light"] .theme-toggle-btn:hover {
-  background: rgba(0, 0, 0, 0.12);
-  border-color: rgba(0, 0, 0, 0.25);
-  color: #000000;
-}
-
-[data-theme="light"] .cmd-kbd {
-  background: rgba(0, 0, 0, 0.1);
-  color: #1d1d1f;
-  border-color: rgba(0, 0, 0, 0.15);
-}
-
-[data-theme="light"] .apple-status-capsule {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(0, 0, 0, 0.1);
-  color: #1d1d1f;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-}
-
-[data-theme="light"] .status-available {
-  color: #1d1d1f;
-}
-
-[data-theme="light"] .status-clock {
-  background: rgba(0, 0, 0, 0.05);
-  color: #1d1d1f;
-  border-color: rgba(0, 0, 0, 0.1);
-}
-
-[data-theme="light"] .project-filters {
-  background: rgba(0, 0, 0, 0.06);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-
-[data-theme="light"] .filter-btn.active {
-  background: #000000;
-  color: #ffffff;
-}
-
-[data-theme="light"] .mac-code-card {
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.12);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
-}
-
-[data-theme="light"] .mac-window-header {
-  background: #f5f5f7;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-[data-theme="light"] .mac-code-body {
-  background: #ffffff;
-  color: #24292e;
-}
-
-[data-theme="light"] .code-line-numbers {
-  color: rgba(0, 0, 0, 0.25);
-}
-
-[data-theme="light"] .code-cursor {
-  background: #1d1d1f;
-}
-
 * {
   margin: 0;
   padding: 0;
@@ -193,7 +85,8 @@ body {
   width: 100vw;
   height: 100vh;
   z-index: -2;
-  background: #000000;
+  background: var(--bg-dark);
+  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .gradient-bg {
@@ -1568,28 +1461,6 @@ h1, h2, h3, h4, h5, h6 {
   border-color: rgba(48, 209, 88, 0.4);
   color: #30d158;
   box-shadow: 0 0 12px rgba(48, 209, 88, 0.3);
-}
-
-.theme-toggle-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--border-light);
-  color: var(--text-muted);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: var(--transition-apple);
-  font-size: 1rem;
-}
-
-.theme-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
-  transform: scale(1.05);
 }
 
 .cmd-palette-backdrop {
