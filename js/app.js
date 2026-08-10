@@ -519,8 +519,25 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       });
     },
-    { threshold: 0, rootMargin: "0px 0px -100px 0px" },
+    { threshold: 0, rootMargin: "0px 0px -100px 0px" }
   );
+
+  const aboutSection = document.getElementById("about");
+  if (aboutSection) {
+    skillsObserver.observe(aboutSection);
+  }
+
+  // ================= DYNAMIC ISLAND LIVE CLOCK UPDATER ================= //
+  function updateLiveClock() {
+    const clockEl = document.getElementById("live-clock");
+    if (!clockEl) return;
+    const now = new Date();
+    const options = { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false };
+    const timeString = new Intl.DateTimeFormat("es-ES", options).format(now);
+    clockEl.textContent = `${timeString} CET`;
+  }
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
 
   // ================= MACOS SPOTLIGHT COMMAND PALETTE (⌘K / Ctrl+K) ================= //
   const cmdTrigger = document.getElementById("cmd-trigger");
