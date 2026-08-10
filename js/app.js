@@ -308,14 +308,14 @@ document.addEventListener("DOMContentLoaded", function () {
   // Asegurar clase apple-assemble en tarjetas de proyectos y contenedores
   document.querySelectorAll(".project-card").forEach((card, index) => {
     card.classList.add("apple-assemble", "spotlight-card");
-    // Asignar retraso escalonado en rejilla
-    const delay = (index % 3) * 0.12;
+    // Asignar retraso escalonado más notable y pausado
+    const delay = (index % 3) * 0.18;
     card.style.transitionDelay = `${delay}s`;
   });
 
   document.querySelectorAll(".skills-category, .timeline-item").forEach((el, index) => {
     el.classList.add("apple-assemble");
-    el.style.transitionDelay = `${(index % 4) * 0.08}s`;
+    el.style.transitionDelay = `${(index % 4) * 0.14}s`;
   });
 
   const appleAssemblyObserver = new IntersectionObserver(
