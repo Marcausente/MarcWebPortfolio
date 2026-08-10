@@ -29,6 +29,10 @@
           <li><a href="#mis-proyectos" class="nav-link">Proyectos</a></li>
           <li><a href="#contacto" class="nav-link">Contacto</a></li>
         </ul>
+        <button class="cmd-trigger" id="cmd-trigger" aria-label="Abrir buscador de comandos (⌘K)">
+          <kbd class="cmd-kbd">⌘K</kbd>
+          <span class="cmd-label">Buscar</span>
+        </button>
         <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
           <span></span>
           <span></span>
@@ -1044,6 +1048,31 @@
       </div>
     </div>
   </footer>
+
+  <!-- macOS Spotlight Command Palette Modal -->
+  <div class="cmd-palette-backdrop" id="cmd-backdrop" aria-hidden="true">
+    <div class="cmd-palette-modal" role="dialog" aria-modal="true" aria-label="Menú de Comandos Spotlight">
+      <div class="cmd-header">
+        <svg class="cmd-search-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="cmd-input" placeholder="Buscar proyectos, tecnologías o acciones... (Esc para cerrar)" autocomplete="off" />
+        <span class="cmd-esc-badge">ESC</span>
+      </div>
+      <div class="cmd-body" id="cmd-results">
+        <!-- Generado dinámicamente en JavaScript -->
+      </div>
+      <div class="cmd-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> Navegar</span>
+        <span><kbd>↵</kbd> Seleccionar</span>
+        <span><kbd>ESC</kbd> Cerrar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" id="toast-notification">¡Copiado al portapapeles!</div>
 </body>
 
 </html>

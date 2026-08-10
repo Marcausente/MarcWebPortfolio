@@ -522,10 +522,290 @@ document.addEventListener("DOMContentLoaded", function () {
     { threshold: 0, rootMargin: "0px 0px -100px 0px" },
   );
 
-  const aboutSection = document.getElementById("about");
-  if (aboutSection) {
-    skillsObserver.observe(aboutSection);
+  // ================= MACOS SPOTLIGHT COMMAND PALETTE (⌘K / Ctrl+K) ================= //
+  const cmdTrigger = document.getElementById("cmd-trigger");
+  const cmdBackdrop = document.getElementById("cmd-backdrop");
+  const cmdInput = document.getElementById("cmd-input");
+  const cmdResults = document.getElementById("cmd-results");
+  const toastNotification = document.getElementById("toast-notification");
+
+  let selectedIndex = 0;
+  let currentFilteredItems = [];
+
+  function showToast(message) {
+    if (!toastNotification) return;
+    toastNotification.textContent = message;
+    toastNotification.classList.add("active");
+    setTimeout(() => toastNotification.classList.remove("active"), 2500);
   }
+
+  function copyToClipboard(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`¡${label} copiado al portapapeles!`);
+      }).catch(() => {
+        showToast(`Copiado: ${text}`);
+      });
+    } else {
+      showToast(`Copiado: ${text}`);
+    }
+  }
+
+  // Recopilar proyectos dinámicamente de la página
+  function getProjectItems() {
+    const items = [];
+    document.querySelectorAll(".project-card").forEach((card, i) => {
+      const title = card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : `Proyecto ${i + 1}`;
+      const subtitle = card.querySelector("p") ? card.querySelector("p").textContent.trim() : "";
+      const techTags = Array.from(card.querySelectorAll(".project-tech span")).map(s => s.textContent.trim()).join(", ");
+      
+      items.push({
+        id: `proj-${i}`,
+        title: title,
+        subtitle: techTags ? `${techTags} — ${subtitle.slice(0, 55)}...` : subtitle.slice(0, 70),
+        category: "Proyectos",
+        icon: "📁",
+        badge: "Ver",
+        action: () => {
+          closeCmdPalette();
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.classList.add("assembled");
+          card.style.borderColor = "#ffffff";
+          setTimeout(() => card.style.borderColor = "", 2000);
+        }
+      });
+    });
+    return items;
+  }
+
+  // Acciones estáticas y navegación
+  function getStaticItems() {
+    return [
+      {
+        id: "nav-home",
+        title: "Inicio",
+        subtitle: "Ir al encabezado principal",
+        category: "Navegación",
+        icon: "🏠",
+        badge: "Ir",
+        action: () => { closeCmdPalette(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      },
+      {
+        id: "nav-about",
+        title: "Sobre Mí",
+        subtitle: "Ir a Biografía, Formación y Habilidades",
+        category: "Navegación",
+        icon: "👤",
+        badge: "Ir",
+        action: () => { closeCmdPalette(); scrollToSection("#about"); }
+      },
+      {
+        id: "nav-projects",
+        title: "Mis Proyectos",
+        subtitle: "Explorar todos los proyectos desarrollados",
+        category: "Navegación",
+        icon: "💻",
+        badge: "Ir",
+        action: () => { closeCmdPalette(); scrollToSection("#mis-proyectos"); }
+      },
+      {
+        id: "nav-contact",
+        title: "Contacto",
+        subtitle: "Ir al formulario de mensaje y redes",
+        category: "Navegación",
+        icon: "✉️",
+        badge: "Ir",
+        action: () => { closeCmdPalette(); scrollToSection("#contacto"); }
+      },
+      {
+        id: "act-email",
+        title: "Copiar Email",
+        subtitle: "marcausente@gmail.com",
+        category: "Acciones Rápidas",
+        icon: "📧",
+        badge: "Copiar",
+        action: () => { closeCmdPalette(); copyToClipboard("marcausente@gmail.com", "Email"); }
+      },
+      {
+        id: "act-phone",
+        title: "Copiar Teléfono",
+        subtitle: "+34 633 401 209",
+        category: "Acciones Rápidas",
+        icon: "📞",
+        badge: "Copiar",
+        action: () => { closeCmdPalette(); copyToClipboard("633401209", "Teléfono"); }
+      },
+      {
+        id: "act-github",
+        title: "Abrir GitHub",
+        subtitle: "github.com/marcausente",
+        category: "Acciones Rápidas",
+        icon: "🐙",
+        badge: "Abrir",
+        action: () => { closeCmdPalette(); window.open("https://github.com/marcausente", "_blank"); }
+      },
+      {
+        id: "act-linkedin",
+        title: "Abrir LinkedIn",
+        subtitle: "linkedin.com/in/marc-fernández-1058ba332",
+        category: "Acciones Rápidas",
+        icon: "💼",
+        badge: "Abrir",
+        action: () => { closeCmdPalette(); window.open("https://www.linkedin.com/in/marc-fern%C3%A1ndez-1058ba332", "_blank"); }
+      }
+    ];
+  }
+
+  function getAllItems() {
+    return [...getStaticItems(), ...getProjectItems()];
+  }
+
+  function renderResults(query = "") {
+    if (!cmdResults) return;
+    const cleanQuery = query.toLowerCase().trim();
+    const allItems = getAllItems();
+
+    currentFilteredItems = allItems.filter(item => {
+      if (!cleanQuery) return true;
+      return (
+        item.title.toLowerCase().includes(cleanQuery) ||
+        item.subtitle.toLowerCase().includes(cleanQuery) ||
+        item.category.toLowerCase().includes(cleanQuery)
+      );
+    });
+
+    if (currentFilteredItems.length === 0) {
+      cmdResults.innerHTML = `<div class="cmd-no-results">No se encontraron resultados para "${query}"</div>`;
+      selectedIndex = -1;
+      return;
+    }
+
+    if (selectedIndex >= currentFilteredItems.length) selectedIndex = 0;
+    if (selectedIndex < 0) selectedIndex = 0;
+
+    // Agrupar por categoría
+    const categories = {};
+    currentFilteredItems.forEach((item, globalIdx) => {
+      if (!categories[item.category]) categories[item.category] = [];
+      categories[item.category].push({ ...item, globalIdx });
+    });
+
+    let html = "";
+    Object.keys(categories).forEach(catName => {
+      html += `<div class="cmd-group-title">${catName}</div>`;
+      categories[catName].forEach(item => {
+        const isSelected = item.globalIdx === selectedIndex;
+        html += `
+          <div class="cmd-item ${isSelected ? "selected" : ""}" data-idx="${item.globalIdx}">
+            <div class="cmd-item-left">
+              <div class="cmd-item-icon">${item.icon}</div>
+              <div>
+                <div class="cmd-item-title">${item.title}</div>
+                <div class="cmd-item-subtitle">${item.subtitle}</div>
+              </div>
+            </div>
+            <span class="cmd-item-badge">${item.badge}</span>
+          </div>
+        `;
+      });
+    });
+
+    cmdResults.innerHTML = html;
+
+    // Eventos de clic en ítems
+    cmdResults.querySelectorAll(".cmd-item").forEach(el => {
+      el.addEventListener("click", () => {
+        const idx = parseInt(el.getAttribute("data-idx"));
+        if (!isNaN(idx) && currentFilteredItems[idx]) {
+          currentFilteredItems[idx].action();
+        }
+      });
+    });
+
+    // Asegurar visibilidad del elemento seleccionado
+    const selectedEl = cmdResults.querySelector(".cmd-item.selected");
+    if (selectedEl) {
+      selectedEl.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function openCmdPalette() {
+    if (!cmdBackdrop) return;
+    cmdBackdrop.classList.add("active");
+    cmdBackdrop.setAttribute("aria-hidden", "false");
+    selectedIndex = 0;
+    if (cmdInput) {
+      cmdInput.value = "";
+      setTimeout(() => cmdInput.focus(), 50);
+    }
+    renderResults("");
+  }
+
+  function closeCmdPalette() {
+    if (!cmdBackdrop) return;
+    cmdBackdrop.classList.remove("active");
+    cmdBackdrop.setAttribute("aria-hidden", "true");
+    if (cmdInput) cmdInput.blur();
+  }
+
+  function toggleCmdPalette() {
+    if (cmdBackdrop && cmdBackdrop.classList.contains("active")) {
+      closeCmdPalette();
+    } else {
+      openCmdPalette();
+    }
+  }
+
+  if (cmdTrigger) {
+    cmdTrigger.addEventListener("click", openCmdPalette);
+  }
+
+  if (cmdBackdrop) {
+    cmdBackdrop.addEventListener("click", (e) => {
+      if (e.target === cmdBackdrop) closeCmdPalette();
+    });
+  }
+
+  if (cmdInput) {
+    cmdInput.addEventListener("input", (e) => {
+      selectedIndex = 0;
+      renderResults(e.target.value);
+    });
+  }
+
+  // Teclado global: ⌘K / Ctrl+K, Esc, Flechas y Enter
+  document.addEventListener("keydown", (e) => {
+    const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+    if (isCmdK) {
+      e.preventDefault();
+      toggleCmdPalette();
+      return;
+    }
+
+    if (!cmdBackdrop || !cmdBackdrop.classList.contains("active")) return;
+
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeCmdPalette();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (currentFilteredItems.length > 0) {
+        selectedIndex = (selectedIndex + 1) % currentFilteredItems.length;
+        renderResults(cmdInput ? cmdInput.value : "");
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (currentFilteredItems.length > 0) {
+        selectedIndex = (selectedIndex - 1 + currentFilteredItems.length) % currentFilteredItems.length;
+        renderResults(cmdInput ? cmdInput.value : "");
+      }
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (selectedIndex >= 0 && currentFilteredItems[selectedIndex]) {
+        currentFilteredItems[selectedIndex].action();
+      }
+    }
+  });
 });
 
 // Añadir efecto de aparición gradual para elementos
