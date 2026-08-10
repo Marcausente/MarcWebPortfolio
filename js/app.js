@@ -601,16 +601,18 @@ document.addEventListener("DOMContentLoaded", function () {
   let soundEnabled = localStorage.getItem("apple_haptic_sound") === "enabled";
 
   const soundToggleBtn = document.getElementById("sound-toggle-btn");
+  const soundIconMuteSVG = `<svg class="sound-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+  const soundIconOnSVG = `<svg class="sound-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
 
   function updateSoundToggleUI() {
     if (!soundToggleBtn) return;
     const iconSpan = soundToggleBtn.querySelector(".sound-icon");
     if (soundEnabled) {
       soundToggleBtn.classList.add("sound-active");
-      if (iconSpan) iconSpan.textContent = "🔊";
+      if (iconSpan) iconSpan.innerHTML = soundIconOnSVG;
     } else {
       soundToggleBtn.classList.remove("sound-active");
-      if (iconSpan) iconSpan.textContent = "🔈";
+      if (iconSpan) iconSpan.innerHTML = soundIconMuteSVG;
     }
   }
 
@@ -677,9 +679,9 @@ document.addEventListener("DOMContentLoaded", function () {
       updateSoundToggleUI();
       if (soundEnabled) {
         playHapticClick("toggle");
-        showToast("🔊 Sonidos Hápticos Activados");
+        showToast("Sonidos Hápticos Activados");
       } else {
-        showToast("🔈 Sonidos Hápticos Desactivados");
+        showToast("Sonidos Hápticos Desactivados");
       }
     });
   }
@@ -688,6 +690,38 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll(".filter-btn, .tab-btn, .mac-tab, .nav-link").forEach(el => {
     el.addEventListener("click", () => playHapticClick("soft"));
   });
+
+  // ================= APPLE LIGHT & DARK THEME CONTROLLER ================= //
+  const themeToggleBtn = document.getElementById("theme-toggle-btn");
+  let currentTheme = localStorage.getItem("apple_theme") || "dark";
+
+  const sunSVG = `<svg class="theme-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+  const moonSVG = `<svg class="theme-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+  function applyTheme(theme) {
+    currentTheme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("apple_theme", theme);
+
+    if (themeToggleBtn) {
+      const iconSpan = themeToggleBtn.querySelector(".theme-icon");
+      if (iconSpan) {
+        iconSpan.innerHTML = theme === "light" ? moonSVG : sunSVG;
+      }
+    }
+  }
+
+  if (themeToggleBtn) {
+    applyTheme(currentTheme);
+    themeToggleBtn.addEventListener("click", () => {
+      const nextTheme = currentTheme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      playHapticClick("toggle");
+      showToast(nextTheme === "light" ? "Modo Claro Apple Activado" : "Modo Oscuro OLED Activado");
+    });
+  } else {
+    applyTheme(currentTheme);
+  }
 
   // ================= IOS SEGMENTED CONTROL PROJECT FILTER ================= //
   const filterBtns = document.querySelectorAll(".project-filters .filter-btn");
