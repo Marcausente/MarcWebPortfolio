@@ -304,58 +304,74 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // Mejorar el observer para las secciones
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          // Cuando la sección es visible
-          entry.target.style.opacity = "1";
-          entry.target.style.transform = "translateY(0)";
-          // Dejar de observar una vez que ya apareció
-          sectionObserver.unobserve(entry.target);
-        }
-      });
-    },
-    {
-      threshold: 0,
-      rootMargin: "0px 0px -50px 0px",
-    },
-  );
-
-  // Aplicar el observer a las secciones
-  const sections = document.querySelectorAll("section");
-  sections.forEach((section) => {
-    section.style.opacity = "0";
-    section.style.transform = "translateY(20px)";
-    section.style.transition = "all 0.8s ease-out";
-    sectionObserver.observe(section);
+  // ================= APPLE CONCEPTUAL SCROLL ASSEMBLY OBSERVER ================= //
+  // Asegurar clase apple-assemble en tarjetas de proyectos y contenedores
+  document.querySelectorAll(".project-card").forEach((card, index) => {
+    card.classList.add("apple-assemble", "spotlight-card");
+    // Asignar retraso escalonado en rejilla
+    const delay = (index % 3) * 0.12;
+    card.style.transitionDelay = `${delay}s`;
   });
 
-  // Observer mejorado para las tarjetas de proyecto
-  const projectObserver = new IntersectionObserver(
+  document.querySelectorAll(".skills-category, .timeline-item").forEach((el, index) => {
+    el.classList.add("apple-assemble");
+    el.style.transitionDelay = `${(index % 4) * 0.08}s`;
+  });
+
+  const appleAssemblyObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.style.opacity = "1";
-          entry.target.style.transform = "translateY(0)";
-          // Dejar de observar una vez que ya apareció para evitar problemas al hacer scroll hacia arriba
-          projectObserver.unobserve(entry.target);
+          entry.target.classList.add("assembled");
+          appleAssemblyObserver.unobserve(entry.target);
         }
       });
     },
     {
-      threshold: 0,
-      rootMargin: "0px 0px -30px 0px",
-    },
+      threshold: 0.1,
+      rootMargin: "0px 0px -40px 0px",
+    }
   );
 
-  // Aplicar el observer a las tarjetas de proyecto
-  document.querySelectorAll(".project-card").forEach((card, index) => {
-    card.style.opacity = "0";
-    card.style.transform = "translateY(50px)";
-    card.style.transition = `opacity 0.6s ease, transform 0.6s ease`;
-    projectObserver.observe(card);
+  document
+    .querySelectorAll(".apple-assemble, .apple-reveal-title, section")
+    .forEach((el) => {
+      appleAssemblyObserver.observe(el);
+    });
+
+  // ================= APPLE SPOTLIGHT MOUSE TRACKING (THROTTLED) ================= //
+  document.querySelectorAll(".spotlight-card, .project-card, .profile-card, .about-details, .contact-card").forEach((card) => {
+    let ticking = false;
+
+    card.addEventListener("mousemove", (e) => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          card.style.setProperty("--mouse-x", `${x}px`);
+          card.style.setProperty("--mouse-y", `${y}px`);
+
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = ((y - centerY) / centerY) * -4;
+          const rotateY = ((x - centerX) / centerX) * 4;
+
+          if (card.classList.contains("assembled")) {
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    card.addEventListener("mouseleave", () => {
+      if (card.classList.contains("assembled")) {
+        card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+      }
+    });
   });
 
   // Lazy-loading para imágenes no críticas
@@ -369,27 +385,6 @@ document.addEventListener("DOMContentLoaded", function () {
         img.setAttribute("decoding", "async");
       }
     });
-
-  // Efecto hover mejorado para las tarjetas de proyecto
-  document.querySelectorAll(".project-card").forEach((card) => {
-    card.addEventListener("mouseenter", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      card.style.transform = `
-        perspective(1000px)
-        rotateX(${(y - rect.height / 2) / 20}deg)
-        rotateY(${-(x - rect.width / 2) / 20}deg)
-        translateY(-5px)
-      `;
-    });
-
-    card.addEventListener("mouseleave", () => {
-      card.style.transform =
-        "perspective(1000px) rotateX(0) rotateY(0) translateY(0)";
-    });
-  });
 
   // Obtener offset del header desde CSS variable
   function getHeaderOffset() {
