@@ -621,7 +621,7 @@ document.head.insertAdjacentHTML(
   </style>
 `);
 
-// --- PARTICLE SYSTEM ---
+// --- PARTICLE SYSTEM (APPLE MONOCHROME) ---
 const canvas = document.getElementById('particles-canvas');
 if (canvas) {
   const ctx = canvas.getContext('2d');
@@ -641,10 +641,10 @@ if (canvas) {
     constructor() {
       this.x = Math.random() * canvas.width;
       this.y = Math.random() * canvas.height;
-      this.size = Math.random() * 2 + 0.5;
-      this.speedX = Math.random() * 1 - 0.5;
-      this.speedY = Math.random() * 1 - 0.5;
-      this.color = `rgba(0, 240, 255, ${Math.random() * 0.5 + 0.3})`;
+      this.size = Math.random() * 1.5 + 0.5;
+      this.speedX = Math.random() * 0.6 - 0.3;
+      this.speedY = Math.random() * 0.6 - 0.3;
+      this.color = `rgba(255, 255, 255, ${Math.random() * 0.25 + 0.15})`;
     }
     update() {
       this.x += this.speedX;
@@ -662,7 +662,7 @@ if (canvas) {
 
   function initParticles() {
     particlesArray = [];
-    const numberOfParticles = Math.min(80, (canvas.width * canvas.height) / 15000);
+    const numberOfParticles = Math.min(50, (canvas.width * canvas.height) / 25000);
     for (let i = 0; i < numberOfParticles; i++) {
       particlesArray.push(new Particle());
     }
@@ -674,10 +674,10 @@ if (canvas) {
         let dx = particlesArray[a].x - particlesArray[b].x;
         let dy = particlesArray[a].y - particlesArray[b].y;
         let distance = dx * dx + dy * dy;
-        if (distance < 15000) {
-          let opacityValue = 1 - (distance / 15000);
-          ctx.strokeStyle = `rgba(112, 0, 255, ${opacityValue * 0.4})`;
-          ctx.lineWidth = 1;
+        if (distance < 12000) {
+          let opacityValue = 1 - (distance / 12000);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${opacityValue * 0.08})`;
+          ctx.lineWidth = 0.8;
           ctx.beginPath();
           ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
           ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
