@@ -596,6 +596,99 @@ document.addEventListener("DOMContentLoaded", function () {
     ringObserver.observe(ringsCard);
   }
 
+  // ================= APPLE HAPTIC AUDIO FEEDBACK SYSTEM ================= //
+  let audioCtx = null;
+  let soundEnabled = localStorage.getItem("apple_haptic_sound") === "enabled";
+
+  const soundToggleBtn = document.getElementById("sound-toggle-btn");
+
+  function updateSoundToggleUI() {
+    if (!soundToggleBtn) return;
+    const iconSpan = soundToggleBtn.querySelector(".sound-icon");
+    if (soundEnabled) {
+      soundToggleBtn.classList.add("sound-active");
+      if (iconSpan) iconSpan.textContent = "🔊";
+    } else {
+      soundToggleBtn.classList.remove("sound-active");
+      if (iconSpan) iconSpan.textContent = "🔈";
+    }
+  }
+
+  function initAudioCtx() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  }
+
+  function playHapticClick(type = "soft") {
+    if (!soundEnabled) return;
+    try {
+      initAudioCtx();
+      if (!audioCtx) return;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+
+      if (type === "soft") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(650, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.015);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+        osc.start(now);
+        osc.stop(now + 0.015);
+      } else if (type === "pop") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(450, now);
+        osc.frequency.exponentialRampToValueAtTime(950, now + 0.035);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.start(now);
+        osc.stop(now + 0.035);
+      } else if (type === "toggle") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(800, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.025);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+        osc.start(now);
+        osc.stop(now + 0.025);
+      }
+    } catch (e) {
+      // Ignore audio autoplay restriction errors
+    }
+  }
+
+  if (soundToggleBtn) {
+    updateSoundToggleUI();
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("apple_haptic_sound", soundEnabled ? "enabled" : "disabled");
+      updateSoundToggleUI();
+      if (soundEnabled) {
+        playHapticClick("toggle");
+        showToast("🔊 Sonidos Hápticos Activados");
+      } else {
+        showToast("🔈 Sonidos Hápticos Desactivados");
+      }
+    });
+  }
+
+  // Bind haptic audio to UI interactions
+  document.querySelectorAll(".filter-btn, .tab-btn, .mac-tab, .nav-link").forEach(el => {
+    el.addEventListener("click", () => playHapticClick("soft"));
+  });
+
   // ================= IOS SEGMENTED CONTROL PROJECT FILTER ================= //
   const filterBtns = document.querySelectorAll(".project-filters .filter-btn");
   const projectCards = document.querySelectorAll(".projects-grid .project-card");
@@ -847,6 +940,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function openCmdPalette() {
     if (!cmdBackdrop) return;
+    playHapticClick("pop");
     cmdBackdrop.classList.add("active");
     cmdBackdrop.setAttribute("aria-hidden", "false");
     selectedIndex = 0;
