@@ -574,6 +574,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
   loadCode("swift");
 
+  // ================= APPLE ACTIVITY RINGS ANIMATION ================= //
+  const ringsCard = document.querySelector(".apple-rings-card");
+  if (ringsCard) {
+    const ringObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const redRing = ringsCard.querySelector(".ring-red");
+          const greenRing = ringsCard.querySelector(".ring-green");
+          const blueRing = ringsCard.querySelector(".ring-blue");
+
+          if (redRing) redRing.style.strokeDashoffset = "35.18";
+          if (greenRing) greenRing.style.strokeDashoffset = "49";
+          if (blueRing) blueRing.style.strokeDashoffset = "25.6";
+
+          ringObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    ringObserver.observe(ringsCard);
+  }
+
   // ================= IOS SEGMENTED CONTROL PROJECT FILTER ================= //
   const filterBtns = document.querySelectorAll(".project-filters .filter-btn");
   const projectCards = document.querySelectorAll(".projects-grid .project-card");
