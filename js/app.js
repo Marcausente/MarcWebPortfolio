@@ -527,6 +527,53 @@ document.addEventListener("DOMContentLoaded", function () {
     skillsObserver.observe(aboutSection);
   }
 
+  // ================= MACOS TERMINAL CODE EDITOR BENTO CARD ================= //
+  const macTabs = document.querySelectorAll(".mac-tab");
+  const macCodeDisplay = document.getElementById("mac-code-display");
+  const macCopyBtn = document.getElementById("mac-copy-btn");
+
+  const codeSnippets = {
+    swift: {
+      raw: `struct MarcDeveloper {\n    let name = "Marc Fernández Messa"\n    let age: Int = 21\n    let primaryStack = ["SwiftUI", "iOS", "Kotlin"]\n    let status = "Building elegant cross-platform apps"\n\n    func buildApp() -> String {\n        return "Creating high performance mobile experiences"\n    }\n}`,
+      html: `<span class="code-kw">struct</span> <span class="code-type">MarcDeveloper</span> {\n    <span class="code-kw">let</span> name = <span class="code-str">"Marc Fernández Messa"</span>\n    <span class="code-kw">let</span> age: <span class="code-type">Int</span> = <span class="code-num">21</span>\n    <span class="code-kw">let</span> primaryStack = [<span class="code-str">"SwiftUI"</span>, <span class="code-str">"iOS"</span>, <span class="code-str">"Kotlin"</span>]\n    <span class="code-kw">let</span> status = <span class="code-str">"Building elegant cross-platform apps"</span>\n\n    <span class="code-kw">func</span> <span class="code-fn">buildApp</span>() -> <span class="code-type">String</span> {\n        <span class="code-kw">return</span> <span class="code-str">"Creating high performance mobile experiences"</span>\n    }\n}`
+    },
+    kt: {
+      raw: `data class MarcDeveloper(\n    val name: String = "Marc Fernández Messa",\n    val age: Int = 21,\n    val platform: String = "Android & Jetpack Compose",\n    val skills: List<String> = listOf("Kotlin", "Java", "Flutter")\n) {\n    fun createSolution(): String = "Building intuitive mobile solutions"\n}`,
+      html: `<span class="code-kw">data class</span> <span class="code-type">MarcDeveloper</span>(\n    <span class="code-kw">val</span> name: <span class="code-type">String</span> = <span class="code-str">"Marc Fernández Messa"</span>,\n    <span class="code-kw">val</span> age: <span class="code-type">Int</span> = <span class="code-num">21</span>,\n    <span class="code-kw">val</span> platform: <span class="code-type">String</span> = <span class="code-str">"Android & Jetpack Compose"</span>,\n    <span class="code-kw">val</span> skills: <span class="code-type">List</span>&lt;<span class="code-type">String</span>&gt; = <span class="code-fn">listOf</span>(<span class="code-str">"Kotlin"</span>, <span class="code-str">"Java"</span>, <span class="code-str">"Flutter"</span>)\n) {\n    <span class="code-kw">fun</span> <span class="code-fn">createSolution</span>(): <span class="code-type">String</span> = <span class="code-str">"Building intuitive mobile solutions"</span>\n}`
+    },
+    js: {
+      raw: `const developer = {\n  name: "Marc Fernández Messa",\n  age: 21,\n  specialty: "Full-Stack & Mobile Development",\n  stack: ["React.js", "Node.js", "Supabase", "Laravel"],\n  getMotto: () => "Transforming ideas into digital reality"\n};`,
+      html: `<span class="code-kw">const</span> developer = {\n  name: <span class="code-str">"Marc Fernández Messa"</span>,\n  age: <span class="code-num">21</span>,\n  specialty: <span class="code-str">"Full-Stack & Mobile Development"</span>,\n  stack: [<span class="code-str">"React.js"</span>, <span class="code-str">"Node.js"</span>, <span class="code-str">"Supabase"</span>, <span class="code-str">"Laravel"</span>],\n  <span class="code-fn">getMotto</span>: () => <span class="code-str">"Transforming ideas into digital reality"</span>\n};`
+    }
+  };
+
+  let activeLang = "swift";
+
+  function loadCode(lang) {
+    if (!macCodeDisplay || !codeSnippets[lang]) return;
+    activeLang = lang;
+    macCodeDisplay.innerHTML = codeSnippets[lang].html;
+  }
+
+  macTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      macTabs.forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const lang = tab.getAttribute("data-lang");
+      loadCode(lang);
+    });
+  });
+
+  if (macCopyBtn) {
+    macCopyBtn.addEventListener("click", () => {
+      if (codeSnippets[activeLang]) {
+        copyToClipboard(codeSnippets[activeLang].raw, `Código (${activeLang.toUpperCase()})`);
+      }
+    });
+  }
+
+  loadCode("swift");
+
   // ================= IOS SEGMENTED CONTROL PROJECT FILTER ================= //
   const filterBtns = document.querySelectorAll(".project-filters .filter-btn");
   const projectCards = document.querySelectorAll(".projects-grid .project-card");

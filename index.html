@@ -375,7 +375,40 @@
                   </div>
                 </div>
               </div>
+        </div>
+
+        <!-- macOS Terminal Code Editor Bento Card -->
+        <div class="mac-code-card apple-assemble spotlight-card">
+          <div class="mac-window-header">
+            <div class="mac-controls">
+              <span class="mac-btn mac-close"></span>
+              <span class="mac-btn mac-minimize"></span>
+              <span class="mac-btn mac-maximize"></span>
             </div>
+            <div class="mac-window-tabs">
+              <button class="mac-tab active" data-lang="swift">
+                <span class="tab-icon">🟧</span> Marc.swift
+              </button>
+              <button class="mac-tab" data-lang="kt">
+                <span class="tab-icon">🟣</span> Marc.kt
+              </button>
+              <button class="mac-tab" data-lang="js">
+                <span class="tab-icon">🟨</span> Marc.js
+              </button>
+            </div>
+            <button class="mac-copy-btn" id="mac-copy-btn" title="Copiar código al portapapeles">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copiar</span>
+            </button>
+          </div>
+          <div class="mac-code-body">
+            <div class="code-line-numbers">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+            </div>
+            <pre class="code-content"><code id="mac-code-display"></code><span class="code-cursor"></span></pre>
           </div>
         </div>
       </div>
