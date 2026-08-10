@@ -385,9 +385,18 @@
   <section id="mis-proyectos">
     <div class="projects-container">
       <h2 class="apple-reveal-title">Mis Proyectos</h2>
+      <div class="project-filters-container apple-assemble">
+        <div class="project-filters">
+          <button class="filter-btn active" data-filter="all">Todos</button>
+          <button class="filter-btn" data-filter="ios">iOS / Swift</button>
+          <button class="filter-btn" data-filter="android">Android / Kotlin</button>
+          <button class="filter-btn" data-filter="web">Web & React</button>
+          <button class="filter-btn" data-filter="backend">Backend & APIs</button>
+        </div>
+      </div>
       <div class="projects-grid">
         <!-- Nuevo Proyecto: Dbapp-->
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img\crafty.png" alt="Crafty Weekend Sales">
             <div class="project-overlay">
@@ -411,7 +420,7 @@
           </div>
         </div>
         <!-- Nuevo Proyecto: Dbapp-->
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img\Knoghtstrial.png" alt="Knights Trial">
             <div class="project-overlay">
@@ -433,7 +442,7 @@
           </div>
         </div>
         <!-- Nuevo Proyecto: Dbapp-->
-        <div class="project-card">
+        <div class="project-card" data-category="backend">
           <div class="project-image">
             <img src="img\laravelapi.png" alt="RPG Laravel API">
             <div class="project-overlay">
@@ -459,7 +468,7 @@
           </div>
         </div>
         <!-- Nuevo Proyecto: Dbapp-->
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img\boi.png" alt="Bureau of Investigation Red Dead">
             <div class="project-overlay">
@@ -509,7 +518,7 @@
           </div>
         </div>
         <!-- Nuevo Proyecto: Red Dead Redemption 2 Crafting -->
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img/crafting.png" alt="Red Dead Redemption 2 Crafting">
             <div class="project-overlay">
@@ -535,7 +544,7 @@
           </div>
         </div>
         <!-- Proyecto Gamecritia -->
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img/gamecritia.png" alt="GameCrita" />
             <div class="project-overlay">
@@ -563,7 +572,7 @@
 
 
         <!-- Nuevo Proyecto: La Cura (pendiente de detalles) -->
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img/lacura.png" alt="La Cura">
             <div class="project-overlay">
@@ -586,7 +595,7 @@
         </div>
 
         <!-- Proyecto 1 -->
-        <div class="project-card">
+        <div class="project-card" data-category="ios">
           <div class="project-image">
             <img src="img/League.png" alt="Proyecto 1">
             <div class="project-overlay">
@@ -611,7 +620,7 @@
         </div>
 
         <!-- Proyecto 2 -->
-        <div class="project-card">
+        <div class="project-card" data-category="android">
           <div class="project-image">
             <img src="img/Hangman.png" alt="Proyecto 2">
             <div class="project-overlay">
@@ -636,7 +645,7 @@
         </div>
 
         <!-- Proyecto 3 -->
-        <div class="project-card">
+        <div class="project-card" data-category="backend">
           <div class="project-image">
             <img src="img/Pygame.png" alt="Proyecto 3">
             <div class="project-overlay">
@@ -658,7 +667,7 @@
             </div>
           </div>
         </div>
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img/488shots_so.png" alt="Proyecto 2">
             <div class="project-overlay">
@@ -680,7 +689,7 @@
             </div>
           </div>
         </div>
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img/855shots_so.png" alt="Proyecto 2">
             <div class="project-overlay">
@@ -703,7 +712,7 @@
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="project-card" data-category="ios">
           <div class="project-image">
             <img src="img/astroblast.png" alt="Proyecto 2">
             <div class="project-overlay">
@@ -726,7 +735,7 @@
         </div>
 
 
-        <div class="project-card">
+        <div class="project-card" data-category="backend">
           <div class="project-image">
             <img src="img/ComisariasPython.png" alt="Proyecto 2">
             <div class="project-overlay">
@@ -749,7 +758,7 @@
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="project-card" data-category="backend">
           <div class="project-image">
             <img src="img/hotelesJava.png" alt="Proyecto 2">
             <div class="project-overlay">
@@ -773,7 +782,7 @@
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="project-card" data-category="android ios">
           <div class="project-image">
             <img src="img/wowdungeons.png" alt="Proyecto 2"> //dungeons
             <div class="project-overlay">
@@ -797,7 +806,7 @@
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="project-card" data-category="ios">
           <div class="project-image">
             <img src="img/TeamUP.jpeg" alt="Proyecto 2">
             <div class="project-overlay">
@@ -820,7 +829,7 @@
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img/TeamUPWeb.jpeg" alt="Proyecto 2">
             <div class="project-overlay">
@@ -843,7 +852,7 @@
           </div>
         </div>
 
-        <div class="project-card">
+        <div class="project-card" data-category="web">
           <div class="project-image">
             <img src="img/SheriffWeb.jpeg" alt="Proyecto 2">
             <div class="project-overlay">

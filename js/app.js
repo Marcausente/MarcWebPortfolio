@@ -527,6 +527,36 @@ document.addEventListener("DOMContentLoaded", function () {
     skillsObserver.observe(aboutSection);
   }
 
+  // ================= IOS SEGMENTED CONTROL PROJECT FILTER ================= //
+  const filterBtns = document.querySelectorAll(".project-filters .filter-btn");
+  const projectCards = document.querySelectorAll(".projects-grid .project-card");
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const filter = btn.getAttribute("data-filter");
+
+      let visibleIndex = 0;
+      projectCards.forEach(card => {
+        const categories = card.getAttribute("data-category") || "";
+
+        if (filter === "all" || categories.includes(filter)) {
+          card.classList.remove("filter-hidden");
+          card.style.transitionDelay = `${(visibleIndex % 3) * 0.12}s`;
+          visibleIndex++;
+          requestAnimationFrame(() => {
+            card.classList.add("assembled");
+          });
+        } else {
+          card.classList.remove("assembled");
+          card.classList.add("filter-hidden");
+        }
+      });
+    });
+  });
+
   // ================= DYNAMIC ISLAND LIVE CLOCK UPDATER ================= //
   function updateLiveClock() {
     const clockEl = document.getElementById("live-clock");

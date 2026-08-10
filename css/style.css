@@ -805,9 +805,64 @@ h1, h2, h3, h4, h5, h6 {
 #mis-proyectos h2 {
   text-align: center;
   font-size: 2.8rem;
-  margin-bottom: 60px;
+  margin-bottom: 50px;
   letter-spacing: -0.03em;
   font-weight: 700;
+}
+
+/* iOS Segmented Control Project Filters */
+.project-filters-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 48px;
+  margin-top: -20px;
+}
+
+.project-filters {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(118, 118, 128, 0.18);
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.project-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+  transition: var(--transition-apple);
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.filter-btn:hover {
+  color: #ffffff;
+}
+
+.filter-btn.active {
+  background: #ffffff;
+  color: #000000;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.project-card.filter-hidden {
+  display: none !important;
 }
 
 .projects-grid {
