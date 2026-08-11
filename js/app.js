@@ -305,31 +305,56 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   // ================= APPLE CONCEPTUAL SCROLL ASSEMBLY OBSERVER ================= //
-  // Asegurar clase apple-assemble en tarjetas de proyectos y contenedores
+  // Asignar clase apple-assemble y data-delay a tarjetas de proyectos y contenedores
   document.querySelectorAll(".project-card").forEach((card, index) => {
     card.classList.add("apple-assemble", "spotlight-card");
-    // Asignar retraso escalonado más notable y pausado
     const delay = (index % 3) * 0.18;
-    card.style.transitionDelay = `${delay}s`;
+    card.setAttribute("data-delay", `${delay}s`);
   });
 
   document.querySelectorAll(".skills-category, .timeline-item").forEach((el, index) => {
     el.classList.add("apple-assemble");
-    el.style.transitionDelay = `${(index % 4) * 0.14}s`;
+    const delay = (index % 4) * 0.14;
+    el.setAttribute("data-delay", `${delay}s`);
+  });
+
+  // Asignar data-delay para otros elementos que usan ensamblado escalonado
+  document.querySelectorAll(".apple-assemble, .apple-reveal-title").forEach((el, index) => {
+    if (!el.hasAttribute("data-delay")) {
+      const delay = (index % 3) * 0.1;
+      el.setAttribute("data-delay", `${delay}s`);
+    }
   });
 
   const appleAssemblyObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
+        const el = entry.target;
         if (entry.isIntersecting) {
-          entry.target.classList.add("assembled");
-          appleAssemblyObserver.unobserve(entry.target);
+          // Construcción / Ensamblado al entrar en el viewport (desde arriba o abajo)
+          const delay = el.getAttribute("data-delay") || "0s";
+          el.style.transitionDelay = delay;
+          el.classList.remove("deconstruct-top", "deconstruct-bottom");
+          el.classList.add("assembled");
+        } else {
+          // Deconstrucción inmediata al salir del viewport
+          el.style.transitionDelay = "0s";
+          el.classList.remove("assembled");
+          if (entry.boundingClientRect.top < 0) {
+            // Salió por arriba (scroll hacia abajo) -> Deconstrucción hacia arriba
+            el.classList.add("deconstruct-top");
+            el.classList.remove("deconstruct-bottom");
+          } else {
+            // Salió por abajo (scroll hacia arriba) -> Deconstrucción hacia abajo
+            el.classList.add("deconstruct-bottom");
+            el.classList.remove("deconstruct-top");
+          }
         }
       });
     },
     {
-      threshold: 0.1,
-      rootMargin: "0px 0px -40px 0px",
+      threshold: 0.05,
+      rootMargin: "-20px 0px -20px 0px",
     }
   );
 

@@ -1360,6 +1360,16 @@ h1, h2, h3, h4, h5, h6 {
   transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
 }
 
+.apple-assemble.deconstruct-top {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(0, -70px, -60px) rotateX(-8deg) scale(0.94);
+}
+
+.apple-assemble.deconstruct-bottom {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(0, 70px, -60px) rotateX(8deg) scale(0.94);
+}
+
 .apple-reveal-title {
   opacity: 0;
   transform: translateY(40px);
@@ -1374,6 +1384,18 @@ h1, h2, h3, h4, h5, h6 {
   opacity: 1;
   transform: translateY(0);
   letter-spacing: -0.03em;
+}
+
+.apple-reveal-title.deconstruct-top {
+  opacity: 0;
+  transform: translateY(-40px);
+  letter-spacing: 0.12em;
+}
+
+.apple-reveal-title.deconstruct-bottom {
+  opacity: 0;
+  transform: translateY(40px);
+  letter-spacing: 0.12em;
 }
 
 /* Apple Spotlight Card Hover Effect */
