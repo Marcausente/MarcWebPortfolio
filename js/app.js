@@ -1284,46 +1284,17 @@ document.addEventListener("DOMContentLoaded", function () {
         contactSubmitBtn.textContent = "Enviando...";
       }
 
-      function triggerMailtoFallback() {
-        const nombre = document.getElementById("nombre")?.value || "";
-        const apellido = document.getElementById("apellido")?.value || "";
-        const emailVal = document.getElementById("email")?.value || "";
-        const mensajeVal = document.getElementById("mensaje")?.value || "";
-        const fullName = `${nombre} ${apellido}`.trim();
-
-        const subject = encodeURIComponent(`Nuevo contacto Web: ${fullName}`);
-        const body = encodeURIComponent(`Nombre: ${fullName}\nEmail: ${emailVal}\n\nMensaje:\n${mensajeVal}`);
-
-        window.location.href = `mailto:marcausente@gmail.com?subject=${subject}&body=${body}`;
-
-        if (typeof showToast === "function") {
-          showToast("Abriendo tu aplicación de correo... ✉️");
-        }
-        if (formResponseMsg) {
-          formResponseMsg.style.display = "block";
-          formResponseMsg.className = "form-response-msg success";
-          formResponseMsg.textContent = "Abriendo tu aplicación de correo para enviar el mensaje directamente a marcausente@gmail.com.";
-          setTimeout(() => { formResponseMsg.style.display = "none"; }, 7000);
-        }
-      }
-
       try {
-        const keyInput = document.getElementById("web3forms-access-key");
-        const accessKey = keyInput ? keyInput.value : "";
-
-        if (!accessKey || accessKey === "YOUR_ACCESS_KEY_HERE") {
-          // Si aún no se ha introducido la clave de Web3Forms, usar el cliente de correo directo (100% libre de bloqueos)
-          triggerMailtoFallback();
-          return;
-        }
-
         const formData = new FormData(contactForm);
+        const jsonObject = Object.fromEntries(formData);
+
         const response = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: {
+            "Content-Type": "application/json",
             "Accept": "application/json"
           },
-          body: formData
+          body: JSON.stringify(jsonObject)
         });
 
         const data = await response.json();
@@ -1341,10 +1312,22 @@ document.addEventListener("DOMContentLoaded", function () {
           }
           if (typeof playHapticClick === "function") playHapticClick("pop");
         } else {
-          triggerMailtoFallback();
+          const errMsg = data.message || "Error al enviar el formulario.";
+          if (formResponseMsg) {
+            formResponseMsg.style.display = "block";
+            formResponseMsg.className = "form-response-msg error";
+            formResponseMsg.textContent = `No se pudo enviar: ${errMsg}`;
+          }
+          if (typeof showToast === "function") {
+            showToast(`Error: ${errMsg}`);
+          }
         }
       } catch (err) {
-        triggerMailtoFallback();
+        if (formResponseMsg) {
+          formResponseMsg.style.display = "block";
+          formResponseMsg.className = "form-response-msg error";
+          formResponseMsg.textContent = "Error de conexión al enviar el mensaje. Comprueba tu red o la clave de Web3Forms.";
+        }
       } finally {
         if (contactSubmitBtn) {
           contactSubmitBtn.disabled = false;
