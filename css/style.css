@@ -652,7 +652,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .tab-pane.active {
-  display: block;
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 @keyframes appleFadeIn {

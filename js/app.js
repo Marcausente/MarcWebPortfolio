@@ -893,6 +893,45 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
 
+  // ================= APPLE ABOUT SECTION TABS SWITCHER ================= //
+  const aboutTabsContainer = document.querySelector(".about-tabs");
+  if (aboutTabsContainer) {
+    aboutTabsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+
+      const targetTab = btn.getAttribute("data-tab");
+      if (!targetTab) return;
+
+      // Actualizar botones activos
+      const allBtns = aboutTabsContainer.querySelectorAll(".tab-btn");
+      allBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      // Actualizar paneles de contenido
+      const allPanes = document.querySelectorAll(".about-details .tab-pane");
+      allPanes.forEach(pane => {
+        if (pane.id === `${targetTab}-tab`) {
+          pane.classList.add("active");
+          pane.style.display = "block";
+        } else {
+          pane.classList.remove("active");
+          pane.style.display = "none";
+        }
+      });
+
+      if (targetTab === "keynote" && typeof renderKeynoteSlide === "function") {
+        const activeYearBtn = document.querySelector(".keynote-year-btn.active");
+        const activeYear = activeYearBtn ? activeYearBtn.getAttribute("data-year") : "2022";
+        renderKeynoteSlide(activeYear);
+      }
+
+      if (typeof playHapticClick === "function") {
+        playHapticClick("soft");
+      }
+    });
+  }
+
   // ================= IOS SEGMENTED CONTROL PROJECT FILTER ================= //
   const filterBtns = document.querySelectorAll(".project-filters .filter-btn");
   const projectCards = document.querySelectorAll(".projects-grid .project-card");
