@@ -1268,6 +1268,91 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
   });
+
+  // ================= AJAX CONTACT FORM SUBMISSION (Web3Forms Clean & Anti-Kaspersky) ================= //
+  const contactForm = document.getElementById("contact-form");
+  const contactSubmitBtn = document.getElementById("contact-submit-btn");
+  const formResponseMsg = document.getElementById("form-response-msg");
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const origBtnText = contactSubmitBtn ? contactSubmitBtn.textContent : "Enviar mensaje";
+      if (contactSubmitBtn) {
+        contactSubmitBtn.disabled = true;
+        contactSubmitBtn.textContent = "Enviando...";
+      }
+
+      function triggerMailtoFallback() {
+        const nombre = document.getElementById("nombre")?.value || "";
+        const apellido = document.getElementById("apellido")?.value || "";
+        const emailVal = document.getElementById("email")?.value || "";
+        const mensajeVal = document.getElementById("mensaje")?.value || "";
+        const fullName = `${nombre} ${apellido}`.trim();
+
+        const subject = encodeURIComponent(`Nuevo contacto Web: ${fullName}`);
+        const body = encodeURIComponent(`Nombre: ${fullName}\nEmail: ${emailVal}\n\nMensaje:\n${mensajeVal}`);
+
+        window.location.href = `mailto:marcausente@gmail.com?subject=${subject}&body=${body}`;
+
+        if (typeof showToast === "function") {
+          showToast("Abriendo tu aplicación de correo... ✉️");
+        }
+        if (formResponseMsg) {
+          formResponseMsg.style.display = "block";
+          formResponseMsg.className = "form-response-msg success";
+          formResponseMsg.textContent = "Abriendo tu aplicación de correo para enviar el mensaje directamente a marcausente@gmail.com.";
+          setTimeout(() => { formResponseMsg.style.display = "none"; }, 7000);
+        }
+      }
+
+      try {
+        const keyInput = document.getElementById("web3forms-access-key");
+        const accessKey = keyInput ? keyInput.value : "";
+
+        if (!accessKey || accessKey === "YOUR_ACCESS_KEY_HERE") {
+          // Si aún no se ha introducido la clave de Web3Forms, usar el cliente de correo directo (100% libre de bloqueos)
+          triggerMailtoFallback();
+          return;
+        }
+
+        const formData = new FormData(contactForm);
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Accept": "application/json"
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          if (typeof showToast === "function") {
+            showToast("¡Mensaje enviado con éxito! ✉️");
+          }
+          contactForm.reset();
+          if (formResponseMsg) {
+            formResponseMsg.style.display = "block";
+            formResponseMsg.className = "form-response-msg success";
+            formResponseMsg.textContent = "¡Gracias por tu mensaje! Te responderé a la brevedad.";
+            setTimeout(() => { formResponseMsg.style.display = "none"; }, 6000);
+          }
+          if (typeof playHapticClick === "function") playHapticClick("pop");
+        } else {
+          triggerMailtoFallback();
+        }
+      } catch (err) {
+        triggerMailtoFallback();
+      } finally {
+        if (contactSubmitBtn) {
+          contactSubmitBtn.disabled = false;
+          contactSubmitBtn.textContent = origBtnText;
+        }
+      }
+    });
+  }
 });
 
 // Añadir efecto de aparición gradual para elementos
