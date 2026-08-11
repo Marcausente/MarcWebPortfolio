@@ -727,7 +727,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const ccSoundWidget = document.getElementById("cc-sound-widget");
   const ccSoundStateText = document.getElementById("cc-sound-state-text");
   const ccCopyEmail = document.getElementById("cc-copy-email");
-  const ccCopyPhone = document.getElementById("cc-copy-phone");
   const ccOpenGithub = document.getElementById("cc-open-github");
   const ccOpenLinkedin = document.getElementById("cc-open-linkedin");
 
@@ -815,12 +814,6 @@ document.addEventListener("DOMContentLoaded", function () {
   if (ccCopyEmail) {
     ccCopyEmail.addEventListener("click", () => {
       copyToClipboard("marcausente@gmail.com", "Email");
-    });
-  }
-
-  if (ccCopyPhone) {
-    ccCopyPhone.addEventListener("click", () => {
-      copyToClipboard("633401209", "Teléfono");
     });
   }
 
@@ -1102,15 +1095,6 @@ document.addEventListener("DOMContentLoaded", function () {
         icon: "📧",
         badge: "Copiar",
         action: () => { closeCmdPalette(); copyToClipboard("marcausente@gmail.com", "Email"); }
-      },
-      {
-        id: "act-phone",
-        title: "Copiar Teléfono",
-        subtitle: "+34 633 401 209",
-        category: "Acciones Rápidas",
-        icon: "📞",
-        badge: "Copiar",
-        action: () => { closeCmdPalette(); copyToClipboard("633401209", "Teléfono"); }
       },
       {
         id: "act-github",
