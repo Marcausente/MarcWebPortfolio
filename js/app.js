@@ -695,6 +695,124 @@ document.addEventListener("DOMContentLoaded", function () {
   document.documentElement.removeAttribute("data-theme");
   localStorage.removeItem("apple_theme");
 
+  // ================= MACOS CONTROL CENTER FLOATING WIDGET ================= //
+  const ccTrigger = document.getElementById("cc-trigger");
+  const ccPanel = document.getElementById("cc-panel");
+  const ccLiveClock = document.getElementById("cc-live-clock");
+  const ccSoundWidget = document.getElementById("cc-sound-widget");
+  const ccSoundStateText = document.getElementById("cc-sound-state-text");
+  const ccCopyEmail = document.getElementById("cc-copy-email");
+  const ccCopyPhone = document.getElementById("cc-copy-phone");
+  const ccOpenGithub = document.getElementById("cc-open-github");
+  const ccOpenLinkedin = document.getElementById("cc-open-linkedin");
+
+  function updateCCLiveClock() {
+    if (!ccLiveClock) return;
+    const now = new Date();
+    const options = { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false };
+    const timeString = new Intl.DateTimeFormat("es-ES", options).format(now);
+    ccLiveClock.textContent = `${timeString} CET`;
+  }
+  updateCCLiveClock();
+  setInterval(updateCCLiveClock, 1000);
+
+  function toggleControlCenter(show) {
+    if (!ccPanel || !ccTrigger) return;
+    const isCurrentlyActive = ccPanel.classList.contains("active");
+    const shouldShow = show !== undefined ? show : !isCurrentlyActive;
+
+    if (shouldShow) {
+      ccPanel.classList.add("active");
+      ccTrigger.classList.add("active");
+      ccPanel.setAttribute("aria-hidden", "false");
+      playHapticClick("pop");
+    } else {
+      ccPanel.classList.remove("active");
+      ccTrigger.classList.remove("active");
+      ccPanel.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function updateCCSoundUI() {
+    if (!ccSoundWidget || !ccSoundStateText) return;
+    if (soundEnabled) {
+      ccSoundWidget.classList.add("active");
+      ccSoundStateText.textContent = "Activado (🔊)";
+    } else {
+      ccSoundWidget.classList.remove("active");
+      ccSoundStateText.textContent = "Desactivado (🔈)";
+    }
+  }
+
+  if (ccTrigger) {
+    ccTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleControlCenter();
+    });
+  }
+
+  if (ccPanel) {
+    ccPanel.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    if (ccPanel && ccPanel.classList.contains("active")) {
+      if (!ccPanel.contains(e.target) && !ccTrigger.contains(e.target)) {
+        toggleControlCenter(false);
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && ccPanel && ccPanel.classList.contains("active")) {
+      toggleControlCenter(false);
+    }
+  });
+
+  if (ccSoundWidget) {
+    updateCCSoundUI();
+    ccSoundWidget.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("apple_haptic_sound", soundEnabled ? "enabled" : "disabled");
+      updateSoundToggleUI();
+      updateCCSoundUI();
+      if (soundEnabled) {
+        playHapticClick("toggle");
+        showToast("Sonidos Hápticos Activados");
+      } else {
+        showToast("Sonidos Hápticos Desactivados");
+      }
+    });
+  }
+
+  if (ccCopyEmail) {
+    ccCopyEmail.addEventListener("click", () => {
+      copyToClipboard("marcausente@gmail.com", "Email");
+    });
+  }
+
+  if (ccCopyPhone) {
+    ccCopyPhone.addEventListener("click", () => {
+      copyToClipboard("633401209", "Teléfono");
+    });
+  }
+
+  if (ccOpenGithub) {
+    ccOpenGithub.addEventListener("click", () => {
+      playHapticClick("soft");
+      window.open("https://github.com/Marcausente", "_blank");
+    });
+  }
+
+  if (ccOpenLinkedin) {
+    ccOpenLinkedin.addEventListener("click", () => {
+      playHapticClick("soft");
+      window.open("https://www.linkedin.com/in/marc-fern%C3%A1ndez-1058ba332", "_blank");
+    });
+  }
+
   // ================= IOS SEGMENTED CONTROL PROJECT FILTER ================= //
   const filterBtns = document.querySelectorAll(".project-filters .filter-btn");
   const projectCards = document.querySelectorAll(".projects-grid .project-card");
@@ -773,7 +891,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const title = card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : `Proyecto ${i + 1}`;
       const subtitle = card.querySelector("p") ? card.querySelector("p").textContent.trim() : "";
       const techTags = Array.from(card.querySelectorAll(".project-tech span")).map(s => s.textContent.trim()).join(", ");
-      
+
       items.push({
         id: `proj-${i}`,
         title: title,
@@ -1117,7 +1235,7 @@ const canvas = document.getElementById('particles-canvas');
 if (canvas) {
   const ctx = canvas.getContext('2d');
   let particlesArray = [];
-  
+
   function setCanvasSize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
